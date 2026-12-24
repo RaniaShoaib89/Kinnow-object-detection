@@ -1,0 +1,4 @@
+Kinnow.v2i.yolov11/
+.env
+*.pt
+*.zip
