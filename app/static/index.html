@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kinnow condition detector</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.5rem; margin-bottom: .25rem; }
+  .note { color: #555; font-size: .9rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin: 1.25rem 0; }
+  canvas { max-width: 100%; display: block; }
+  table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+  th, td { text-align: left; padding: .4rem; border-bottom: 1px solid #ddd; }
+  .error { color: #b00020; }
+</style>
+</head>
+<body>
+<h1>Kinnow condition detector</h1>
+<p class="note">Finds kinnows and labels their visible condition: healthy, fungal, insect attack or bruised.
+It does not give a quality grade.</p>
+<div class="controls">
+  <label>Photo <input type="file" id="file" accept="image/jpeg,image/png,image/webp"></label>
+  <label>Minimum confidence <input type="range" id="conf" min="0.05" max="0.95" step="0.05" value="0.25">
+    <output id="confOut">0.25</output></label>
+</div>
+<p id="status" role="status">Choose a photo to start.</p>
+<canvas id="canvas" hidden></canvas>
+<table id="table" hidden>
+  <thead><tr><th>#</th><th>Class</th><th>Confidence</th></tr></thead>
+  <tbody></tbody>
+</table>
+<p class="note">Trained on a Roboflow kinnow dataset by Capstone Team, CC BY 4.0.</p>
+<script>
+const $ = id => document.getElementById(id);
+const COLORS = { "Healthy-kinnow": "#1b7f3b", "Fungal": "#6a3fb5", "Insect attack": "#c2185b", "Bruised": "#0b62c4" };
+let latest = 0;
+
+function draw(bitmap, detections) {
+  const c = $("canvas"), g = c.getContext("2d");
+  c.width = bitmap.width; c.height = bitmap.height;
+  g.drawImage(bitmap, 0, 0);
+  const unit = Math.max(c.width, c.height) / 640;
+  g.lineWidth = 3 * unit; g.font = `${16 * unit}px system-ui, sans-serif`; g.textBaseline = "top";
+  detections.forEach((d, i) => {
+    const [x1, y1, x2, y2] = d.box, text = `${i + 1} ${d.class} ${(d.confidence * 100).toFixed(0)}%`;
+    g.strokeStyle = g.fillStyle = COLORS[d.class] || "#444";
+    g.strokeRect(x1, y1, x2 - x1, y2 - y1);
+    const w = g.measureText(text).width + 8 * unit, h = 22 * unit;
+    const x = Math.max(0, Math.min(x1, c.width - w)), y = Math.max(0, y1 - h);
+    g.fillRect(x, y, w, h);
+    g.fillStyle = "#fff"; g.fillText(text, x + 4 * unit, y + 3 * unit);
+  });
+  c.hidden = false;
+}
+
+async function run() {
+  const file = $("file").files[0];
+  if (!file) return;
+  const id = ++latest;   // ignore replies to older requests
+  $("status").className = ""; $("status").textContent = "Detecting…";
+  $("canvas").hidden = $("table").hidden = true;
+  try {
+    const body = new FormData(); body.append("file", file);
+    const res = await fetch(`predict?conf=${$("conf").value}`, { method: "POST", body });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Something went wrong. Try again.");
+    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    if (id !== latest) return;
+    draw(bitmap, data.detections);
+    const n = data.detections.length;
+    $("status").textContent = `${n ? `${n} found` : "Nothing found at this confidence"} in ${data.inference_ms} ms.`;
+    $("table").tBodies[0].replaceChildren(...data.detections.map((d, i) => {
+      const row = document.createElement("tr");
+      [i + 1, d.class, `${(d.confidence * 100).toFixed(1)}%`].forEach(v => { row.insertCell().textContent = v; });
+      return row;
+    }));
+    $("table").hidden = !n;
+  } catch (e) {
+    if (id !== latest) return;
+    $("status").className = "error"; $("status").textContent = e.message;
+  }
+}
+$("file").addEventListener("change", run);
+$("conf").addEventListener("input", () => { $("confOut").textContent = Number($("conf").value).toFixed(2); });
+$("conf").addEventListener("change", run);
+</script>
+</body>
+</html>
