@@ -1,0 +1,14 @@
+.git
+.venv
+Kinnow.v2i.yolov11
+data
+runs
+results
+splits
+tests
+docs
+scripts
+*.ipynb
+*.zip
+.env
+**/__pycache__

@@ -1,0 +1,9 @@
+fastapi==0.168.4
+numpy==2.5.5
+pillow==13.0.0
+python-multipart==0.0.37
+PyYAML==6.0.5
+torch==2.16.0
+torchvision==0.29.2
+ultralytics==8.4.255
+uvicorn==0.58.0
