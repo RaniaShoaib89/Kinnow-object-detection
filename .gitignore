@@ -1,4 +1,11 @@
 Kinnow.v2i.yolov11/
+data/
+runs/
+.venv/
 .env
 *.pt
+*.onnx
 *.zip
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/

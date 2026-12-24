@@ -1,0 +1,98 @@
+{
+  "raw": {
+    "images": 558,
+    "class_names": [
+      "Bruised",
+      "Fungal",
+      "Healthy-kinnow",
+      "Insect attack",
+      "Unhealthy-kinnow",
+      "black spot",
+      "depresion",
+      "healthy-kinnow"
+    ],
+    "by_raw_split": {
+      "train": {
+        "images": 480,
+        "no_boxes": 41,
+        "boxes": {
+          "Healthy-kinnow": 238,
+          "Bruised": 82,
+          "Fungal": 164,
+          "Insect attack": 148,
+          "Unhealthy-kinnow": 8,
+          "depresion": 1,
+          "healthy-kinnow": 3,
+          "black spot": 1
+        }
+      },
+      "valid": {
+        "images": 0,
+        "no_boxes": 0,
+        "boxes": {}
+      },
+      "test": {
+        "images": 78,
+        "no_boxes": 6,
+        "boxes": {
+          "Healthy-kinnow": 44,
+          "Fungal": 30,
+          "Bruised": 14,
+          "Insect attack": 18
+        }
+      }
+    },
+    "identical_file_groups": 5,
+    "identical_files_across_raw_splits": 4,
+    "augmented_copies": 51,
+    "label_problems": {
+      "IMG_20230201_105021_jpg.rf.887ce09f97c4bfbba7177e3db30a2bc6.jpg": [
+        "repeated line"
+      ],
+      "IMG_20230201_111344_jpg.rf.c485c1bc694eb03cd9bcfab3787942da.jpg": [
+        "tiny box"
+      ]
+    }
+  },
+  "clean_split": {
+    "train": {
+      "images": 329,
+      "groups": 186,
+      "augmented": 22,
+      "boxes": {
+        "Healthy-kinnow": 193,
+        "Fungal": 109,
+        "Insect attack": 115,
+        "Bruised": 66
+      }
+    },
+    "val": {
+      "images": 72,
+      "groups": 37,
+      "augmented": 0,
+      "boxes": {
+        "Healthy-kinnow": 42,
+        "Fungal": 25,
+        "Insect attack": 25,
+        "Bruised": 14
+      }
+    },
+    "test": {
+      "images": 69,
+      "groups": 42,
+      "augmented": 0,
+      "boxes": {
+        "Healthy-kinnow": 42,
+        "Fungal": 24,
+        "Insect attack": 26,
+        "Bruised": 14
+      }
+    },
+    "excluded": {
+      "no boxes but fruit is visible": 47,
+      "contains a rare class": 10,
+      "identical copy": 3,
+      "augmented copy, original not found": 28
+    }
+  }
+}
